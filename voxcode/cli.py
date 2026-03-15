@@ -5,8 +5,7 @@ import argparse
 from typing import Any
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse vox command-line arguments."""
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vox",
         description="Local streaming voice transcription. Pipe-friendly.",
@@ -51,7 +50,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Disable code vocabulary hint",
     )
-    return parser.parse_args(argv)
+    return parser
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    return _parser().parse_args(argv)
 
 
 def config_overrides_from_args(args: argparse.Namespace) -> dict[str, Any]:

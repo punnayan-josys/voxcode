@@ -1,86 +1,106 @@
 # voxcode
 
-Simple voice transcription: record → transcribe once → send/edit/retry → stdout. Fully offline, pipe-friendly.
+**Simple voice input for developers.** Speak your code prompts and have them instantly transcribed—no cloud, no accounts, completely private.
 
-## Install
+Designed for developers who want to use voice with AI tools like Claude without sending audio to external servers.
 
-### macOS (recommended)
+## Why voxcode?
 
-```bash
-brew tap YOUR_GITHUB_USERNAME/voxcode
-brew install voxcode
-```
+- **100% local & offline.** Audio never leaves your machine. Whisper runs on your CPU.
+- **Privacy-first.** No tracking, no cloud API calls, no logs.
+- **Fast feedback loop.** Speak, edit if needed, send. <500ms perceived latency.
+- **Pipe-friendly.** Output goes to stdout, so `vox --code | claude` just works.
+- **Edit before sending.** See the transcription, fix any errors, then send—or retry and speak again.
 
-Replace `YOUR_GITHUB_USERNAME` with your GitHub username. (You need a separate repo `homebrew-voxcode` with the formula; see [homebrew/README.md](homebrew/README.md).)
+## How it works
 
-Then run `vox`. First run downloads the Whisper model (~1GB); after that it runs offline.
+1. **Record.** Speak into your microphone. Press Enter when done.
+2. **Transcribe.** Whisper processes your audio locally in seconds.
+3. **Review.** See the transcript and choose: send, edit, or retry.
+4. **Pipe or output.** The text goes to stdout—into Claude, a file, or your clipboard.
 
-### Python (any OS)
+## Getting started
 
-```bash
-pipx install voxcode
-```
-
-Or with pip (use a venv):
-
-```bash
-pip install voxcode
-```
-
-### From source (developers)
-
-From the project root (folder with `pyproject.toml` and `voxcode/`):
+### Quick start (from this repo, for contributors)
 
 ```bash
+# Clone the repo
+git clone https://github.com/punnayan-josys/voxcode
+cd voxcode
+
+# Set up Python environment
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
+
+# Install dependencies
 pip install -r requirements.txt
 pip install -e .
+
+# Run it
 vox --code
 ```
 
-## How to use
+The first run downloads Whisper (~1GB). After that, everything runs offline.
 
-1. **Start vox** (use `--code` for dev terms like Redis, Golang, API):
-   ```bash
-   vox
-   vox --code
-   ```
+### Installation (coming soon)
 
-2. **Record**
-   - **Terminal:** Speak, then press **Enter** to stop.
-   - When piped (e.g. `vox | claude`), same: Enter to stop.
+- **Homebrew** – `brew tap punnayan-josys/voxcode && brew install voxcode` (macOS)
+- **pip** – `pipx install voxcode` (any OS with Python 3.9+)
 
-3. After transcription you see:
-   ```text
-   Transcript: <your text>
-   [enter] send  [e] edit  [r] retry
-   >
-   ```
-   - **Enter** – send the transcript to stdout (or the next command if piped).
-   - **e** – edit the text, then send.
-   - **r** – retry (record again).
+## Usage
 
-4. **Pipe to another command:**
-   ```bash
-   vox --code | claude
-   ```
-   Status goes to stderr; only the transcript you send goes to stdout.
+### Basic
 
-## Commands
+```bash
+vox
+```
 
-| Command | What it does |
-|--------|----------------|
-| `vox` | Record (Enter to stop), transcribe once, send/edit/retry, print to stdout. |
-| `vox --code` | Same, with code-aware vocabulary. |
-| `vox --code \| claude` | Send transcript to `claude` when you press Enter. |
-| `vox --copy` | Copy sent transcript to the clipboard. |
-| `vox --lang en` | Force language (e.g. `ja`, `es`). |
-| `vox --model small.en` | Use a different Whisper model (better accuracy, slower). |
+Speak your prompt, press Enter. Transcript appears; choose: send, edit, or retry.
 
-## Config
+### With code vocabulary (better for dev terms)
 
-Optional: `~/.voxcode/config.toml`
+```bash
+vox --code
+```
+
+Whisper gets hints about Golang, Redis, API, etc. Better recognition for technical language.
+
+### Pipe to Claude
+
+```bash
+vox --code | claude
+```
+
+Speak → edit → send → Claude responds, all in your terminal.
+
+### Copy to clipboard
+
+```bash
+vox --copy
+```
+
+Transcript is copied instead of printed.
+
+### Change language or model
+
+```bash
+vox --lang ja              # Japanese
+vox --model small.en       # Larger (better) model; slower
+vox --lang es --code       # Spanish with code vocabulary
+```
+
+## What happens
+
+1. **Record:** Sounddevice captures 20ms audio frames at 16kHz.
+2. **Transcribe:** Faster-Whisper processes the full audio locally with `vad_filter=True` (silence removal).
+3. **Review:** Rich terminal UI shows transcript and prompts send/edit/retry.
+4. **Output:** Final text goes to stdout (or clipboard with `--copy`).
+
+All audio stays on your machine. No network calls except for the initial Whisper model download.
+
+## Config (optional)
+
+Create `~/.voxcode/config.toml`:
 
 ```toml
 model_name = "base.en"
@@ -88,12 +108,57 @@ language = "auto"
 enable_code_vocabulary = true
 ```
 
+- `model_name` – Whisper model (`base.en`, `small.en`, `medium.en`, etc.). Larger = better accuracy, slower.
+- `language` – `auto` or language code (`en`, `ja`, `es`, etc.).
+- `enable_code_vocabulary` – `true` or `false`. Helps recognize dev terms.
+
 ## Requirements
 
 - Microphone
-- ~1GB disk for Whisper `base.en` (first run)
+- Python 3.9+ (if installing from source or pip)
+- ~1GB disk for Whisper model (one-time download)
 
-## Publishing
+## Architecture
 
-- **PyPI:** `python -m build && twine upload dist/*`
-- **Homebrew:** See [homebrew/README.md](homebrew/README.md) for the formula and release steps.
+```
+Microphone
+    ↓
+Sounddevice (20ms frames)
+    ↓
+Faster-Whisper (local, CPU)
+    ↓
+Silero VAD (silence removal)
+    ↓
+Transcript + Review UI
+    ↓
+stdout / pipe / clipboard
+```
+
+No intermediate services. No telemetry.
+
+## Troubleshooting
+
+**"Microphone not detected?"**
+- Check system audio permissions (macOS: Settings → Privacy & Security → Microphone).
+- Adjust microphone input in System Preferences if you have multiple devices.
+
+**"Transcription is slow?"**
+- First run downloads the model—this is normal.
+- Use `model_name = "base.en"` in config (fastest); `small.en` is slower but more accurate.
+
+**"Transcript is wrong?"**
+- Use **[e]** to edit before sending. It's built in.
+- Use `--code` for better recognition of technical terms.
+- Speak clearly and reduce background noise.
+
+## Contributing
+
+This is an open-source project. Contributions welcome—issues, PRs, or feedback on GitHub.
+
+## License
+
+MIT. Free to use, modify, distribute.
+
+---
+
+**Ready to try it?** Clone the repo and run `pip install -e .` then `vox --code`. First run takes ~2 minutes (Whisper download). After that, speaking to text is instant and offline.

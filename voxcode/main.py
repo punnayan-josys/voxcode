@@ -9,6 +9,11 @@ from voxcode.simple_voice import run as simple_run
 
 
 def main() -> None:
+    if "--help" in sys.argv or "-h" in sys.argv:
+        from voxcode.cli import _parser
+        _parser().print_help(sys.stdout)
+        sys.stdout.flush()
+        sys.exit(0)
     args = parse_args()
     config = load_configuration(config_overrides_from_args(args))
     # Enter to stop when stdin is a TTY (including vox | claude); silence auto-stop only when no keyboard

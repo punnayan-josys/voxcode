@@ -1,4 +1,4 @@
-# Virtual env
+# Virtual environment
 .venv/
 venv/
 env/
@@ -25,12 +25,13 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
-# Installer
+# pip
 pip-log.txt
 pip-delete-this-directory.txt
 
-# Tests / coverage
+# Testing
 .tox/
 .nox/
 .coverage
@@ -38,19 +39,26 @@ pip-delete-this-directory.txt
 htmlcov/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
+*~
 
-# OS
+# macOS
 .DS_Store
+
+# Windows
 Thumbs.db
 
-# Local config (optional; uncomment to ignore)
-# .voxcode/
-
-# PyInstaller build output (scripts/build_binary.sh)
+# PyInstaller
+build/
+dist/
+*.spec
 voxcode-macos
+
+# Local configuration (keep local)
+# .voxcode/
