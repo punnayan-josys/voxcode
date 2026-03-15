@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxcode"
+version = "0.1.0"
+description = "Simple voice transcription: record, transcribe once, send/edit/retry, pipe-friendly"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["speech", "transcription", "whisper", "voice", "cli", "offline"]
+dependencies = [
+    "sounddevice>=0.4.6",
+    "numpy>=1.24.0",
+    "faster-whisper>=1.0.0",
+    "rich>=13.0.0",
+    "pyperclip>=1.8.2",
+    "prompt_toolkit>=3.0.0",
+    "tomli>=2.0.0; python_version < \"3.11\"",
+]
+
+[project.scripts]
+vox = "voxcode.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["voxcode*"]
